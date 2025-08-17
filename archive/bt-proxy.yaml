@@ -1,0 +1,31 @@
+esphome:
+  name: bt-proxy
+  friendly_name: BT Proxy
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "f4ejvO5E45LHVV+dVA4WnX/ttR5tEiMXRnZ7VHxDRb4="
+
+ota:
+  password: "d502be5cccb22e4faa2f648407f252a4"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Bt-Proxy Fallback Hotspot"
+    password: "vU41b2BiDIi2"
+
+captive_portal:
+    

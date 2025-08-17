@@ -1,0 +1,40 @@
+esphome:
+  name: halcyon_chambre
+  friendly_name: Halcyon Chambre
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "y9v/QwYy8pu/x55eDPuo8krD0mSxhS+BKVrDiFI/6mU="
+
+ota:
+  password: "e418ace3679dfc89208c8f767fbbedb3"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Halcyon Fallback Hotspot"
+    password: "WALgxpF1vA49"
+
+captive_portal:
+
+# Configure the IR LED: this one sends commands to other devices
+remote_transmitter:
+  pin: GPIO16 #checked
+  carrier_duty_percent: 50%
+  
+# https://esphome.io/components/climate/ir_climate.html?highlight=climate
+climate:
+  - platform: fujitsu_general
+    name: "Chambre"

@@ -1,0 +1,77 @@
+esphome:
+  name: garagetest
+  friendly_name: GarageTest
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+  level: DEBUG
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "wA63Wf3ASnp19Rj/ZDxC72FW+mpYWxFlrVVYKNQdSqI="
+
+ota:
+  password: "be74226e57985a887855eff934bedd14"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Garagetest Fallback Hotspot"
+    password: "ruRGjgoyc7qJ"
+switch:
+  - platform: gpio
+    name: "Left Garage Door"
+    pin: 25
+    id: left_door
+    on_turn_on:
+    - delay: 500ms
+    - switch.turn_off: left_door
+  - platform: gpio
+    name: "Right Garage Door"
+    pin: 26
+    id: right_door
+    on_turn_on:
+    - delay: 500ms
+    - switch.turn_off: right_door
+  - platform: gpio
+    name: "alarm_on"
+    pin: 33
+    id: alarm_on
+    on_turn_on:
+    - delay: 500ms
+    - switch.turn_off: alarm_on
+  - platform: gpio
+    name: "alarm_off"
+    pin: 32
+    id: alarm_off
+    on_turn_on:
+    - delay: 500ms
+    - switch.turn_off: alarm_off
+binary_sensor:
+  - platform: gpio
+    pin: 
+      number: 34
+      mode: INPUT
+    name: "Left Door Sensor"
+  - platform: gpio
+    pin:
+      number: 35
+      mode: INPUT
+    name: "right Door Sensor"
+  - platform: gpio
+    pin:
+      number: 36
+      mode: INPUT
+    name: "alarm Sensor"
+
+captive_portal:
+# upload test   

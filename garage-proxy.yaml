@@ -1,0 +1,47 @@
+
+substitutions:
+  name: garage-proxy
+  friendly_name: Proxy Garage
+packages:
+  esphome.bluetooth-proxy: github://esphome/firmware/bluetooth-proxy/esp32-generic.yaml@main
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+  libraries:
+    - Wire
+    - SPI
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "yMGvQ9u7axeB0SFMm9v0sbQA0dMln9RY9u8mE68ZEmI="
+
+ota:
+  - platform: esphome
+    password: "fc9a89837a6d22cc50e1c02a24c8beff"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  manual_ip:
+    static_ip: 192.168.0.169
+    gateway: 192.168.0.1
+    subnet: 255.255.255.0
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Garage-Proxy Fallback Hotspot"
+    password: "a2WObBkTxQdg"
+
+    # Optional manual IP
+
+esp32_ble_tracker:
+
+logger:
+  level: DEBUG
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal Strength"
+    update_interval: 60s
+    unit_of_measurement: "dBm"

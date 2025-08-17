@@ -1,0 +1,103 @@
+esphome:
+  name: "garage2"
+  platform: esp32
+  board: esp32dev
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "UvKbB9G5t2OSu66kIGQEIuMNa/eWlzPRJVecka7NfR0="
+
+ota:
+- platform: esphome
+  password: "5141a21eeb207846ed033c68997b079e"
+
+wifi:
+  ssid: "NH2"
+  password: "seawolfpilot01"
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Newgarage Fallback Hotspot"
+    password: "40Highland"
+
+switch:
+  - platform: gpio
+    name: "Left Garage Door"
+    pin: 26
+    id: left_door
+    inverted: true
+    on_turn_on:
+    - delay: 500ms
+    - switch.turn_off: left_door
+
+  - platform: gpio
+    name: "Right Garage Door"
+    pin: 27
+    id: right_door
+    inverted: true
+    on_turn_on:
+    - delay: 500ms
+    - switch.turn_off: right_door
+
+  - platform: gpio
+    name: "alarm_on"
+    pin: 25
+    id: alarm_on
+    inverted: true
+    on_turn_on:
+    - delay: 500ms
+    - switch.turn_off: alarm_on
+
+  - platform: gpio
+    name: "alarm_off"
+    pin: 33
+    id: alarm_off
+    inverted: true
+    on_turn_on:
+    - delay: 500ms
+    - switch.turn_off: alarm_off
+
+binary_sensor:
+  - platform: gpio
+    pin: 
+      number: 34
+      mode: INPUT
+    name: "Left Door Sensor"
+    id: left_door_sensor
+
+  - platform: gpio
+    pin:
+      number: 35
+      mode: INPUT
+    name: "Right Door Sensor"
+    id: right_door_sensor
+
+  - platform: gpio
+    pin:
+      number: 14
+      mode: INPUT
+    name: "Reversed Sensor"
+    id: alarm_sensor
+
+  - platform: template
+    name: "Alarm Sensor"
+    lambda: |-
+      if (id(alarm_sensor).state) {
+        return false;
+      } else {
+        return true;
+      }
+    on_state:
+      then:
+        - logger.log: "Reversed sensor state changed"
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal Strength"
+    update_interval: 60s
+    unit_of_measurement: "dBm"
+    
+captive_portal:

@@ -1,0 +1,35 @@
+substitutions:
+  name: proxy-cave
+  friendly_name: Proxy Cave
+packages:
+  esphome.bluetooth-proxy: github://esphome/firmware/bluetooth-proxy/esp32-generic.yaml@main
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}
+  libraries:
+    - Wire
+    - SPI
+api:
+  encryption:
+    key: "y5eoJxYIVMtG8f7yy9zGRo7myXqEXkLoqSVhMY3IPK0="
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  # Optional manual IP
+  manual_ip:
+    static_ip: 192.168.0.170
+    gateway: 192.168.0.1
+    subnet: 255.255.255.0
+
+esp32_ble_tracker:
+
+logger:
+  level: DEBUG
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal Strength"
+    update_interval: 60s
+    unit_of_measurement: "dBm"

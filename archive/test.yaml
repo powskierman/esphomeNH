@@ -1,0 +1,90 @@
+esphome:
+  name: nextion_switcher
+  platform: ESP32
+  board: esp32dev
+
+# Enable logging for debugging
+logger:
+  baud_rate: 115200
+  level: VERY_VERBOSE
+
+# Configure the UART interface for the Nextion display
+uart:
+  id: uart_nextion
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 9600
+
+# Initialize the Nextion display component
+display:
+  - platform: nextion
+    id: nextion_display
+    uart_id: uart_nextion
+
+# Home Assistant sensor for OpenWeatherMap
+sensor:
+  - platform: homeassistant
+    id: feels_like_temp
+    entity_id: sensor.openweathermap_feels_like_temperature
+
+  - platform: homeassistant
+    id: rain_chance
+    entity_id: sensor.openweathermap_rain_probability
+
+# Send the weather data to the Nextion display
+interval:
+  - interval: 10s
+    then:
+      - lambda: |-
+          // Update feels_like temperature (as a number)
+          float feels_like = id(feels_like_temp).state;
+          if (!isnan(feels_like)) {
+            // Convert and send the feels_like value as a number
+            char feels_like_command[30];
+            snprintf(feels_like_command, sizeof(feels_like_command), "feels_like.val=%d", (int)feels_like);
+            id(nextion_display).send_command(feels_like_command);
+            ESP_LOGD("uart", "Sent feels_like update: %d", (int)feels_like);
+          }
+
+          // Update rain percentage (as a number)
+          float rain_percent = id(rain_chance).state;
+          if (!isnan(rain_percent)) {
+            // Convert and send the rain percentage as a number
+            char rain_command[30];
+            snprintf(rain_command, sizeof(rain_command), "rain.val=%d", (int)rain_percent);
+            id(nextion_display).send_command(rain_command);
+            ESP_LOGD("uart", "Sent rain update: %d", (int)rain_percent);
+          }
+
+# This interval is used to send the bkcmd=3 command just once after the device boots
+  - interval: 1s
+    then:
+      - lambda: |-
+          id(nextion_display).send_command("bkcmd=3");
+          ESP_LOGD("uart", "Set bkcmd=3 for feedback");
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "fEmrKUec2jDa59/54VO3yImvPlnMhPp7rbK5dLol70s="
+
+# Enable over-the-air updates
+ota:
+  platform: esphome
+  password: "8b0e0e9759379277aabb36188a183cda"
+  
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  manual_ip:
+    static_ip: 192.168.0.180
+    gateway: 192.168.0.1
+    subnet: 255.255.255.0
+  ap:
+    ssid: "Test Fallback Hotspot"
+    password: "40H1ghl@nd"
+  reboot_timeout: 15min
+
+# Enable fallback hotspot (captive portal) in case wifi connection fails
+captive_portal:

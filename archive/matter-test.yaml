@@ -1,0 +1,113 @@
+esphome:
+
+  name: matter_smart_device
+
+  platform: ESP32
+
+  board: esp32dev
+
+
+
+# Enable Wifi
+
+wifi:
+
+  networks:
+
+  - ssid: '!secret wifi_ssid'
+
+    password: '!secret wifi_password'
+
+
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+
+  ap:
+
+    ssid: matter-device
+
+    ap_timeout: 1min
+
+captive_portal:
+
+
+
+# Example configuration entry for enabling Matter
+
+matter:
+
+  project_id: "example-project-id"
+
+  node_id: "example-node-id"
+
+  fabric_id: "example-fabric-id"
+
+  device_type: "example-device-type"
+
+  # Additional Matter configuration options...
+
+
+
+# Enable Home Assistant API
+
+api:
+
+
+
+logger:
+
+
+
+ota:
+
+
+
+# Enable the web server to display the Matter pairing QR code
+
+web_server:
+
+  port: 80
+
+  version: 2
+
+  local: true
+
+
+
+# Custom sensor to expose the Matter pairing code to Home Assistant
+
+sensor:
+
+  - platform: custom
+
+    lambda: |-
+
+      auto matter_pairing_code = new MatterPairingCodeSensor();
+
+      App.register_component(matter_pairing_code);
+
+      return {matter_pairing_code};
+
+    sensors:
+
+      name: "Matter Pairing Code"
+
+
+
+# Custom text sensor to expose the Matter QR code to Home Assistant
+
+text_sensor:
+
+  - platform: custom
+
+    lambda: |-
+
+      auto matter_qr_code = new MatterQRCodeSensor();
+
+      App.register_component(matter_qr_code);
+
+      return {matter_qr_code};
+
+    text_sensors:
+
+      name: "Matter QR Code"

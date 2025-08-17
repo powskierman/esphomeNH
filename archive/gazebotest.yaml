@@ -1,0 +1,63 @@
+esphome:
+  name: gazebothermostat
+  friendly_name: GazeboThermostat
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "TSBHfKpAqLB6nF9IfMoUE5XmunwW15VVM2JLulhFBQ8="
+  services:
+    - service: send_serial_command
+      variables:
+        command: string
+      then:
+        - lambda: |-
+            std::vector<uint8_t> data_bytes(command.begin(), command.end());
+            id(uart_nextion).write_array(data_bytes.data(), data_bytes.size());
+
+ota:
+  - platform: esphome
+    password: "fffaf6b46727e11dbc985d86b07f7b39"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Gazebotest Fallback Hotspot"
+    password: "40H1ghl@nd"
+
+web_server:
+  port: 80
+
+switch:
+  - platform: gpio
+    pin: GPIO12
+    name: "Gazebo Switch"
+    id: gazebo_switch
+
+# OneWire bus configuration for DS18B20 sensor on GPIO4
+one_wire:
+  - platform: gpio
+    pin: GPIO4
+
+sensor:
+  - platform: dallas_temp
+    name: "Temperature"
+
+captive_portal:
+
+uart:
+  - id: uart_nextion
+    tx_pin: GPIO17
+    rx_pin: GPIO16
+    baud_rate: 9600

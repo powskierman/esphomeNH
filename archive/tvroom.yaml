@@ -1,0 +1,32 @@
+esphome:
+  name: tvroom
+  friendly_name: TVRoom
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "HBZjS4zVD3drqG3DVCazF1DRPIkNv27ei9jt7mhgDiM="
+
+ota:
+  - platform: esphome
+    password: "03daf0fbff9379dadd30788626f5e068"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Tvroom Fallback Hotspot"
+    password: "P0awefT4JWQe"
+
+captive_portal:
+    

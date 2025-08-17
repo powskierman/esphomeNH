@@ -1,0 +1,32 @@
+esphome:
+  name: halcyon-tvroom
+  friendly_name: Halcyon TVRoom
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "paiyz7LgtIO1ohc7o+Any9yJ/P8ZN3koDwdTKtI6bc8="
+
+ota:
+  - platform: esphome
+    password: "4743af6f8fed86a0d93e7f7700c4fb30"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Halcyon-Tvroom Fallback Hotspot"
+    password: "Cs8l7YdMRefX"
+
+captive_portal:
+    

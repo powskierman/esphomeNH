@@ -1,0 +1,126 @@
+esphome:
+  name: kona
+  friendly_name: kona
+
+esp32:
+  board: esp32-s3-devkitc-1
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "hvU+gX9U36h6kPIzt8xz5i/8rmhaEhl+gWVqpOULW5k="
+
+ota:
+  password: "3ba866740399ce917d4b4ef3a3adc92f"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Kona Fallback Hotspot"
+    password: "Nc0XLPunoY8B"
+
+captive_portal:
+
+switch:
+  - platform: gpio
+    id: left_garage_door
+    name: "Left Garage Door"
+    icon: "mdi:garage"
+    pin: 15
+
+  - platform: gpio
+    id: right_garage_door
+    name: "Right Garage Door"
+    icon: "mdi:garage"
+    pin: 16
+
+  - platform: gpio
+    id: alarm_on
+    name: "Alarm On"
+    icon: "mdi:mdiShieldHomeOutline"
+    pin: 11
+
+  - platform: gpio
+    id: alarm_off
+    name: "Alarm Off"
+    icon: "mdi:mdiShieldLockOutline"
+    pin: 12
+
+    # Execute toggle scripts
+  - platform: template
+    name: "Toggle Left Door"
+    turn_on_action:
+      - script.execute: toggle_left_garage_door
+
+  - platform: template
+    name: "Toggle Right Door"
+    turn_on_action:
+      - script.execute: toggle_right_garage_door
+  
+  - platform: template
+    name: "Toggle Alarm On"
+    turn_on_action:
+      - script.execute: toggle_alarm_on
+
+  - platform: template
+    name: "Toggle Alarm Off"
+    turn_on_action:
+      - script.execute: toggle_alarm_off
+
+binary_sensor:
+  - platform: gpio
+    pin: 
+      number: 17
+      mode:
+        input: true
+        pullup: true
+    name: "Left Door Sensor"
+
+  - platform: gpio
+    pin: 
+      number: 18
+      mode:
+        input: true
+        pullup: true
+    name: "Right Door Sensor"
+
+  - platform: gpio
+    pin: 
+      number: 13
+      mode:
+        input: true
+        pullup: true
+    name: "Alarm Sensor"
+
+script:
+  - id: toggle_left_garage_door
+    then:
+      - switch.turn_on: left_garage_door
+      - delay: 500ms
+      - switch.turn_off: left_garage_door
+
+  - id: toggle_right_garage_door
+    then:
+      - switch.turn_on: right_garage_door
+      - delay: 500ms
+      - switch.turn_off: right_garage_door
+
+  - id: toggle_alarm_on
+    then:
+      - switch.turn_on: alarm_on
+      - delay: 500ms
+      - switch.turn_off: alarm_on
+
+  - id: toggle_alarm_off
+    then:
+      - switch.turn_on: alarm_off
+      - delay: 500ms
+      - switch.turn_off: alarm_off

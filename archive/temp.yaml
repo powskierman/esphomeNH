@@ -1,0 +1,30 @@
+substitutions:
+  name: proxy-cuisine
+  friendly_name: Proxy Cuisine
+packages:
+  esphome.bluetooth-proxy: github://esphome/firmware/bluetooth-proxy/esp32-generic.yaml@main
+esphome:
+  name: ${name}
+  name_add_mac_suffix: false
+  friendly_name: ${friendly_name}a
+  libraries:
+    - Wire
+    - SPI
+api:
+  encryption:
+    key: BRTzKld4m8r7TFcV8f9LYk8BK8TTF+9F+DWq75E5zDA=
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+esp32_ble_tracker:
+
+logger:
+  level: DEBUG
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal Strength"
+    update_interval: 60s
+    unit_of_measurement: "dBm"

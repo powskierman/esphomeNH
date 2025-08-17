@@ -1,0 +1,84 @@
+esphome:
+  name: my-device
+  platform: ESP32
+  board: esp32dev
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          ESP_LOGI("boot", "Device booted. Initializing watchdog...");
+
+logger:
+  level: DEBUG
+  baud_rate: 0  # disable serial logging
+
+external_components:
+  - source:
+      type: local
+      path: custom_components
+
+# Software Watchdog Switch
+switch:
+  - platform: template
+    name: "Software Watchdog"
+    id: software_watchdog
+    turn_on_action:
+      - logger.log: "Software Watchdog activated"
+    turn_off_action:
+      - logger.log: "Software Watchdog deactivated"
+
+# Watchdog Timer
+interval:
+  - interval: 30s
+    then:
+      - if:
+          condition:
+            switch.is_on: software_watchdog
+          then:
+            - lambda: |-
+                static uint32_t last_feed = millis();
+                if (millis() - last_feed > 30000) {
+                  ESP_LOGI("watchdog", "Watchdog triggered, rebooting...");
+                  ESP.restart();
+                } else {
+                  last_feed = millis();
+                  ESP_LOGD("watchdog", "Watchdog fed");
+                }
+
+# Reset Reason Sensor
+sensor:
+  - platform: template
+    name: "Reset Reason"
+    lambda: |-
+      esp_reset_reason_t reason = esp_reset_reason();
+      const char* reason_str;
+      int reason_code;
+      switch (reason) {
+        case ESP_RST_UNKNOWN:
+          reason_str = "Unknown"; reason_code = 0; break;
+        case ESP_RST_POWERON:
+          reason_str = "Power-on"; reason_code = 1; break;
+        case ESP_RST_EXT:
+          reason_str = "External reset"; reason_code = 2; break;
+        case ESP_RST_SW:
+          reason_str = "Software reset"; reason_code = 3; break;
+        case ESP_RST_PANIC:
+          reason_str = "Panic"; reason_code = 4; break;
+        case ESP_RST_INT_WDT:
+          reason_str = "Interrupt watchdog"; reason_code = 5; break;
+        case ESP_RST_TASK_WDT:
+          reason_str = "Task watchdog"; reason_code = 6; break;
+        case ESP_RST_WDT:
+          reason_str = "Other watchdog"; reason_code = 7; break;
+        case ESP_RST_DEEPSLEEP:
+          reason_str = "Deep sleep wake-up"; reason_code = 8; break;
+        case ESP_RST_BROWNOUT:
+          reason_str = "Brownout"; reason_code = 9; break;
+        case ESP_RST_SDIO:
+          reason_str = "SDIO"; reason_code = 10; break;
+        default:
+          reason_str = "Unknown"; reason_code = -1; break;
+      }
+      ESP_LOGI("reset", "Reset reason: %s", reason_str);
+      return reason_code;
+    update_interval: 60s

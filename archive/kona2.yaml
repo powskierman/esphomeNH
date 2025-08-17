@@ -1,0 +1,31 @@
+esphome:
+  name: kona2
+  friendly_name: kona2
+
+esp32:
+  board: um_pros3
+  framework:
+    type: arduino
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: "6aDE+GqR57rLpQZvH8bGntUlrfqvkfBujbBUyM5ivAM="
+
+ota:
+  password: "23b83c7737eecb6c3c2b2a0382e25a26"
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Kona2 Fallback Hotspot"
+    password: "3BjACxjS66ep"
+
+captive_portal:
+    

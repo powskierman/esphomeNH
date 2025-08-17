@@ -1,0 +1,19 @@
+esphome:
+  name: ble_proxy
+  platform: ESP32  # ➡ This is the platform key
+  board: esp32dev
+
+wifi:
+  ssid: "NH2"
+  password: "seawolfpilot01"
+
+captive_portal:
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+    
+esp32_ble_tracker:

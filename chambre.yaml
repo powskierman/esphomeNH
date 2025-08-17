@@ -1,0 +1,56 @@
+esphome:
+  name: chambre
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+    
+wifi:
+  ssid: "NH2"
+  password: "seawolfpilot01"
+  manual_ip:
+    # Set this to the IP of the ESP
+    static_ip: 192.168.0.166
+    # Set this to the IP address of the router. Often ends with .1
+    gateway: 192.168.0.1
+    # The subnet of the network. 255.255.255.0 works for most home networks.
+    subnet: 255.255.255.0
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Halcyoncuisine Fallback Hotspot"
+    password: "40H1ghl@nd"
+
+captive_portal:
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+# Updated OTA configuration
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+# Configure the IR LED: this one sends commands to other devices
+remote_transmitter:
+  pin: GPIO16 #checked
+  carrier_duty_percent: 50%
+ 
+# https://esphome.io/components/climate/ir_climate.html?highlight=climate
+climate:
+  - platform: fujitsu_general
+    name: "Chambre"
+
+sensor:
+  - platform: wifi_signal
+    name: "WiFi Signal Strength"
+    update_interval: 60s
+    unit_of_measurement: "dBm"
+    
+# Add more components as needed for your specific setup
